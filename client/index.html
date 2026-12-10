@@ -159,7 +159,7 @@
 
         .gallery-thumbs {
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
+            grid-template-columns: repeat(auto-fit, minmax(52px, 1fr));
             gap: 8px;
             margin-top: 4px;
         }
@@ -339,61 +339,13 @@
     </div>
     
     <div id="contenido-principal">
-        <!-- Galería Manual -->
+        <!-- Galería Manual (hasta 8 imágenes: f1..f5 + t1..t3) -->
         <div class="gallery-wrapper">
             <div class="swiper main-swiper">
-                <div class="swiper-wrapper">
-                    <div class="swiper-slide" id="slide-1">
-                        <div class="slide-card">
-                            <img id="f1" src="" alt="Slide 1">
-                            <p id="desc1" class="slide-desc"></p>
-                        </div>
-                    </div>
-                    <div class="swiper-slide" id="slide-2">
-                        <div class="slide-card">
-                            <img id="f2" src="" alt="Slide 2">
-                            <p id="desc2" class="slide-desc"></p>
-                        </div>
-                    </div>
-                    <div class="swiper-slide" id="slide-3">
-                        <div class="slide-card">
-                            <img id="f3" src="" alt="Slide 3">
-                            <p id="desc3" class="slide-desc"></p>
-                        </div>
-                    </div>
-                    <div class="swiper-slide" id="slide-4">
-                        <div class="slide-card">
-                            <img id="f4" src="" alt="Slide 4">
-                            <p id="desc4" class="slide-desc"></p>
-                        </div>
-                    </div>
-                    <div class="swiper-slide" id="slide-5">
-                        <div class="slide-card">
-                            <img id="f5" src="" alt="Slide 5">
-                            <p id="desc5" class="slide-desc"></p>
-                        </div>
-                    </div>
-                </div>
+                <div class="swiper-wrapper" id="gallery-slides"></div>
                 <div class="swiper-pagination"></div>
             </div>
-
-            <div class="gallery-thumbs" id="gallery-thumbs">
-                <button type="button" class="gallery-thumb active" data-index="0" aria-label="Ver imagen 1">
-                    <img id="thumb-img-1" src="" alt="Miniatura 1">
-                </button>
-                <button type="button" class="gallery-thumb" data-index="1" aria-label="Ver imagen 2">
-                    <img id="thumb-img-2" src="" alt="Miniatura 2">
-                </button>
-                <button type="button" class="gallery-thumb" data-index="2" aria-label="Ver imagen 3">
-                    <img id="thumb-img-3" src="" alt="Miniatura 3">
-                </button>
-                <button type="button" class="gallery-thumb" data-index="3" aria-label="Ver imagen 4">
-                    <img id="thumb-img-4" src="" alt="Miniatura 4">
-                </button>
-                <button type="button" class="gallery-thumb" data-index="4" aria-label="Ver imagen 5">
-                    <img id="thumb-img-5" src="" alt="Miniatura 5">
-                </button>
-            </div>
+            <div class="gallery-thumbs" id="gallery-thumbs"></div>
         </div>
 
         <!-- Botones de Acción Inmediata -->
@@ -552,34 +504,51 @@
                     btnDocum.style.display = 'none'; 
                 }
                 
-                for(let i=0; i<5; i++) {
-                    let fotoCol = 5 + (i * 2);
-                    let descCol = 6 + (i * 2);
-                    
-                    let imgUrl = user[fotoCol] ? user[fotoCol].replace(/['"]+/g, '').trim() : "";
-                    let descText = user[descCol] ? user[descCol].replace(/['"]+/g, '').trim() : "";
+                const slots = [
+                    { imgCol: 5,  descCol: 6 },  // f1, f1_descripcion
+                    { imgCol: 7,  descCol: 8 },  // f2, f2_descripcion
+                    { imgCol: 9,  descCol: 10 }, // f3, f3_descripcion
+                    { imgCol: 11, descCol: 12 }, // f4, f4_descripcion
+                    { imgCol: 13, descCol: 14 }, // f5, f5_descripcion
+                    { imgCol: 15, descCol: 16 }, // t1, t1_descripcion
+                    { imgCol: 17, descCol: 18 }, // t2, t2_descripcion
+                    { imgCol: 19, descCol: 20 }  // t3, t3_descripcion
+                ];
 
-                    let slideElement = document.getElementById('slide-'+(i+1));
-                    let thumbBtn = document.querySelector(`.gallery-thumb[data-index="${i}"]`);
-                    let thumbImg = document.getElementById('thumb-img-'+(i+1));
+                const slidesContainer = document.getElementById('gallery-slides');
+                const thumbsContainer = document.getElementById('gallery-thumbs');
+                slidesContainer.innerHTML = '';
+                thumbsContainer.innerHTML = '';
 
-                    if (slideElement) {
-                        if(imgUrl !== "" || descText !== "") {
-                            slideElement.style.display = 'flex';
-                            if(document.getElementById('f'+(i+1))) document.getElementById('f'+(i+1)).src = imgUrl;
-                            if(document.getElementById('desc'+(i+1))) document.getElementById('desc'+(i+1)).innerText = descText;
-                            if(thumbBtn && thumbImg && imgUrl !== "") {
-                                thumbImg.src = imgUrl;
-                                thumbBtn.style.display = 'block';
-                            } else if (thumbBtn) {
-                                thumbBtn.style.display = 'none';
-                            }
-                        } else {
-                            slideElement.style.display = 'none';
-                            if (thumbBtn) thumbBtn.style.display = 'none';
-                        }
+                let validCount = 0;
+
+                slots.forEach((slot) => {
+                    const imgUrl = user[slot.imgCol] ? user[slot.imgCol].replace(/['"]+/g, '').trim() : "";
+                    const descText = user[slot.descCol] ? user[slot.descCol].replace(/['"]+/g, '').trim() : "";
+
+                    if (imgUrl !== "" || descText !== "") {
+                        const idx = validCount;
+                        validCount++;
+
+                        const slide = document.createElement('div');
+                        slide.className = 'swiper-slide';
+                        slide.innerHTML = `
+                            <div class="slide-card">
+                                <img src="${imgUrl}" alt="Imagen ${idx + 1}">
+                                <p class="slide-desc">${descText}</p>
+                            </div>
+                        `;
+                        slidesContainer.appendChild(slide);
+
+                        const thumb = document.createElement('button');
+                        thumb.type = 'button';
+                        thumb.className = `gallery-thumb${idx === 0 ? ' active' : ''}`;
+                        thumb.setAttribute('data-index', idx);
+                        thumb.setAttribute('aria-label', `Ver imagen ${idx + 1}`);
+                        thumb.innerHTML = `<img src="${imgUrl}" alt="Miniatura ${idx + 1}">`;
+                        thumbsContainer.appendChild(thumb);
                     }
-                }
+                });
 
                 document.querySelectorAll('.accordion').forEach((acc, index) => {
                     let tCol = 21 + (index * 2); 
