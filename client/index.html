@@ -104,11 +104,15 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* GALERÍA / SWIPER ESTILIZADO */
+        /* GALERÍA / SWIPER MANUAL ESTILIZADO */
+        .gallery-wrapper {
+            padding: 16px 15px 12px 15px;
+        }
+
         .swiper {
             width: 100%;
             background: transparent;
-            padding: 20px 0 35px 0 !important;
+            padding: 0 0 28px 0 !important;
         }
 
         .swiper-slide {
@@ -116,7 +120,6 @@
             flex-direction: column;
             align-items: center;
             justify-content: flex-start;
-            padding: 0 15px;
             box-sizing: border-box;
         }
 
@@ -125,7 +128,7 @@
             background: var(--bg-panel);
             border-radius: 16px;
             overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.06);
             box-shadow: 0 10px 20px rgba(0,0,0,0.3);
             display: flex;
             flex-direction: column;
@@ -134,7 +137,7 @@
 
         .swiper-slide img {
             width: 100%;
-            height: 220px;
+            height: 240px;
             object-fit: contain;
             background: #0f172a;
             display: block;
@@ -147,11 +150,43 @@
             font-weight: 500;
             text-align: center;
             padding: 14px 16px;
-            line-height: 1.4;
-            min-height: 2.8em;
+            line-height: 1.45;
+            min-height: 3.2em;
             display: flex;
             align-items: center;
             justify-content: center;
+        }
+
+        .gallery-thumbs {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .gallery-thumb {
+            padding: 0;
+            height: 54px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid transparent;
+            background: #0f172a;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .gallery-thumb.active {
+            border-color: var(--accent-gold);
+            opacity: 1;
+            transform: translateY(-1px);
+        }
+
+        .gallery-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
         .swiper-pagination-bullet {
@@ -171,7 +206,7 @@
             display: flex;
             flex-direction: column;
             gap: 12px;
-            padding: 0 20px 10px 20px;
+            padding: 6px 20px 10px 20px;
         }
 
         .btn-action {
@@ -304,41 +339,61 @@
     </div>
     
     <div id="contenido-principal">
-        <!-- Slider Galería -->
-        <div class="swiper main-swiper">
-            <div class="swiper-wrapper">
-                <div class="swiper-slide" id="slide-1">
-                    <div class="slide-card">
-                        <img id="f1" src="" alt="Slide 1">
-                        <p id="desc1" class="slide-desc"></p>
+        <!-- Galería Manual -->
+        <div class="gallery-wrapper">
+            <div class="swiper main-swiper">
+                <div class="swiper-wrapper">
+                    <div class="swiper-slide" id="slide-1">
+                        <div class="slide-card">
+                            <img id="f1" src="" alt="Slide 1">
+                            <p id="desc1" class="slide-desc"></p>
+                        </div>
+                    </div>
+                    <div class="swiper-slide" id="slide-2">
+                        <div class="slide-card">
+                            <img id="f2" src="" alt="Slide 2">
+                            <p id="desc2" class="slide-desc"></p>
+                        </div>
+                    </div>
+                    <div class="swiper-slide" id="slide-3">
+                        <div class="slide-card">
+                            <img id="f3" src="" alt="Slide 3">
+                            <p id="desc3" class="slide-desc"></p>
+                        </div>
+                    </div>
+                    <div class="swiper-slide" id="slide-4">
+                        <div class="slide-card">
+                            <img id="f4" src="" alt="Slide 4">
+                            <p id="desc4" class="slide-desc"></p>
+                        </div>
+                    </div>
+                    <div class="swiper-slide" id="slide-5">
+                        <div class="slide-card">
+                            <img id="f5" src="" alt="Slide 5">
+                            <p id="desc5" class="slide-desc"></p>
+                        </div>
                     </div>
                 </div>
-                <div class="swiper-slide" id="slide-2">
-                    <div class="slide-card">
-                        <img id="f2" src="" alt="Slide 2">
-                        <p id="desc2" class="slide-desc"></p>
-                    </div>
-                </div>
-                <div class="swiper-slide" id="slide-3">
-                    <div class="slide-card">
-                        <img id="f3" src="" alt="Slide 3">
-                        <p id="desc3" class="slide-desc"></p>
-                    </div>
-                </div>
-                <div class="swiper-slide" id="slide-4">
-                    <div class="slide-card">
-                        <img id="f4" src="" alt="Slide 4">
-                        <p id="desc4" class="slide-desc"></p>
-                    </div>
-                </div>
-                <div class="swiper-slide" id="slide-5">
-                    <div class="slide-card">
-                        <img id="f5" src="" alt="Slide 5">
-                        <p id="desc5" class="slide-desc"></p>
-                    </div>
-                </div>
+                <div class="swiper-pagination"></div>
             </div>
-            <div class="swiper-pagination"></div>
+
+            <div class="gallery-thumbs" id="gallery-thumbs">
+                <button type="button" class="gallery-thumb active" data-index="0" aria-label="Ver imagen 1">
+                    <img id="thumb-img-1" src="" alt="Miniatura 1">
+                </button>
+                <button type="button" class="gallery-thumb" data-index="1" aria-label="Ver imagen 2">
+                    <img id="thumb-img-2" src="" alt="Miniatura 2">
+                </button>
+                <button type="button" class="gallery-thumb" data-index="2" aria-label="Ver imagen 3">
+                    <img id="thumb-img-3" src="" alt="Miniatura 3">
+                </button>
+                <button type="button" class="gallery-thumb" data-index="3" aria-label="Ver imagen 4">
+                    <img id="thumb-img-4" src="" alt="Miniatura 4">
+                </button>
+                <button type="button" class="gallery-thumb" data-index="4" aria-label="Ver imagen 5">
+                    <img id="thumb-img-5" src="" alt="Miniatura 5">
+                </button>
+            </div>
         </div>
 
         <!-- Botones de Acción Inmediata -->
@@ -505,14 +560,23 @@
                     let descText = user[descCol] ? user[descCol].replace(/['"]+/g, '').trim() : "";
 
                     let slideElement = document.getElementById('slide-'+(i+1));
+                    let thumbBtn = document.querySelector(`.gallery-thumb[data-index="${i}"]`);
+                    let thumbImg = document.getElementById('thumb-img-'+(i+1));
 
                     if (slideElement) {
                         if(imgUrl !== "" || descText !== "") {
                             slideElement.style.display = 'flex';
                             if(document.getElementById('f'+(i+1))) document.getElementById('f'+(i+1)).src = imgUrl;
                             if(document.getElementById('desc'+(i+1))) document.getElementById('desc'+(i+1)).innerText = descText;
+                            if(thumbBtn && thumbImg && imgUrl !== "") {
+                                thumbImg.src = imgUrl;
+                                thumbBtn.style.display = 'block';
+                            } else if (thumbBtn) {
+                                thumbBtn.style.display = 'none';
+                            }
                         } else {
                             slideElement.style.display = 'none';
+                            if (thumbBtn) thumbBtn.style.display = 'none';
                         }
                     }
                 }
@@ -526,10 +590,28 @@
                 });
 
                 document.getElementById('contenido-principal').style.display = 'block';
-                new Swiper('.main-swiper', { 
-                    loop: true, 
-                    autoplay: { delay: 4000, disableOnInteraction: false }, 
+                const swiper = new Swiper('.main-swiper', { 
+                    loop: false,
                     pagination: { el: '.swiper-pagination', clickable: true } 
+                });
+
+                const thumbButtons = document.querySelectorAll('.gallery-thumb');
+                function setActiveThumb(index) {
+                    thumbButtons.forEach((btn, idx) => {
+                        btn.classList.toggle('active', idx === index);
+                    });
+                }
+
+                thumbButtons.forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const targetIndex = Number(btn.getAttribute('data-index'));
+                        swiper.slideTo(targetIndex);
+                        setActiveThumb(targetIndex);
+                    });
+                });
+
+                swiper.on('slideChange', () => {
+                    setActiveThumb(swiper.activeIndex);
                 });
 
             } else {
