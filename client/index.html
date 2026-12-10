@@ -278,7 +278,7 @@
             background-color: #0f172a;
             max-height: 0;
             overflow: hidden;
-            transition: max-height 0.3s ease-out, padding 0.3s ease;
+            transition: max-height 0.35s ease, padding 0.3s ease;
             text-align: left;
             font-size: 13.5px;
             color: var(--text-muted);
@@ -286,7 +286,7 @@
         }
 
         .accordion.active + .panel {
-            padding: 12px 16px 16px 16px;
+            padding: 12px 16px 24px 16px;
             border-top: 1px solid rgba(255, 255, 255, 0.05);
         }
 
@@ -548,11 +548,11 @@
     document.querySelectorAll('.accordion').forEach(acc => {
         acc.addEventListener('click', function() {
             this.classList.toggle("active");
-            var panel = this.nextElementSibling;
-            if (panel.style.maxHeight) {
-                panel.style.maxHeight = null;
+            const panel = this.nextElementSibling;
+            if (this.classList.contains("active")) {
+                panel.style.maxHeight = (panel.scrollHeight + 80) + "px";
             } else {
-                panel.style.maxHeight = panel.scrollHeight + "px";
+                panel.style.maxHeight = null;
             }
         });
     });
