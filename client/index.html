@@ -207,7 +207,7 @@
         /* 2. Hotmart: Dorado Satinado Premium */
         .btn-hotmart {
             background: linear-gradient(135deg, #d4af37 0%, #aa7c11 100%);
-            color: #0b0f17; /* Texto oscuro para máxima legibilidad sobre el dorado */
+            color: #0b0f17;
             border: 1px solid rgba(255, 215, 0, 0.5);
             box-shadow: 0 4px 15px rgba(212, 175, 55, 0.25);
         }
@@ -374,7 +374,6 @@
 <script>
     const SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSBWMnMxUTTvawv0cFDGukGq9Ignlklx5oGYWSsXfjeaosBVPWQIC1lDyFBMWXmi4tCepUhdUGAYW9Y/pub?gid=0&single=true&output=csv';
 
-
     async function init() {
         const params = new URLSearchParams(window.location.search);
         const idBusqueda = params.get('id');
@@ -438,7 +437,10 @@
                 let iconoUrl = (user[27] && user[27].trim() !== "") ? user[27].replace(/['"]+/g, '').trim() : "./icono.jpg";
 
                 let faviconTag = document.getElementById('dynamic-favicon');
-                if (faviconTag) faviconTag.href = iconoUrl;
+                if (faviconTag) {
+                    faviconTag.href = iconoUrl;
+                    faviconTag.type = "image/webp";
+                }
 
                 const manifestData = {
                     "name": nombreAfiliado,
@@ -448,8 +450,8 @@
                     "background_color": "#0f172a",
                     "theme_color": "#0f172a",
                     "icons": [
-                        { "src": iconoUrl, "sizes": "192x192", "type": "image/jpeg" },
-                        { "src": iconoUrl, "sizes": "512x512", "type": "image/jpeg" }
+                        { "src": iconoUrl, "sizes": "192x192", "type": "image/webp" },
+                        { "src": iconoUrl, "sizes": "512x512", "type": "image/webp" }
                     ]
                 };
 
@@ -477,9 +479,9 @@
 
                 if (linkHotmart !== "") {
                     btnHotmart.href = linkHotmart;
-                    btnHotmart.style.display = 'flex'; // Se muestra si tiene información
+                    btnHotmart.style.display = 'flex';
                 } else {
-                    btnHotmart.style.display = 'none'; // Se oculta automáticamente si está vacío
+                    btnHotmart.style.display = 'none';
                 }                
 
                 // Configuración dinámica del botón adicional (Columnas AC: titulo_docum [28], AD: link_docum [29])
