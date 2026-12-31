@@ -565,16 +565,19 @@
     function parseDateFlexible(dateStr) {
       if (!dateStr) return null;
       const clean = dateStr.trim();
-      // Formato YYYY-MM-DD
-      if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
-        return new Date(clean + "T23:59:59");
+
+      let match = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (match) {
+        const [, y, m, d] = match;
+        return new Date(Number(y), Number(m) - 1, Number(d), 23, 59, 59);
       }
-      // Formato DD-MM-YYYY o DD/MM/YYYY
-      const match = clean.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+
+      match = clean.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
       if (match) {
         const [, d, m, y] = match;
-        return new Date(`${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}T23:59:59`);
+        return new Date(Number(y), Number(m) - 1, Number(d), 23, 59, 59);
       }
+
       const fallback = new Date(clean);
       return isNaN(fallback.getTime()) ? null : fallback;
     }
@@ -587,10 +590,23 @@
       return today > exp;
     }
 
-    async function loadUserFromSheet(targetId) {
-      const res = await fetch(SHEET_CSV_URL, { cache: "no-store" });
+    async function fetchSheetCsvFresh() {
+      const sep = SHEET_CSV_URL.includes("?") ? "&" : "?";
+      const url = `${SHEET_CSV_URL}${sep}_ts=${Date.now()}`;
+      const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) throw new Error("No se pudo leer la planilla.");
-      const csvText = await res.text();
+      return res.text();
+    }
+
+    async function loadUserFromSheet(targetId) {
+      let csvText = "";
+      try {
+        csvText = await fetchSheetCsvFresh();
+      } catch {
+        await new Promise((r) => setTimeout(r, 400));
+        csvText = await fetchSheetCsvFresh();
+      }
+
       const lines = csvText.split(/\r?\n/).filter(l => l.trim().length > 0);
       if (lines.length < 2) return null;
 
@@ -620,7 +636,11 @@
       }
 
       try {
-        const userConfig = await loadUserFromSheet(userId);
+        let userConfig = await loadUserFromSheet(userId);
+        if (!userConfig || (userConfig.vence && isExpired(userConfig.vence))) {
+          await new Promise((r) => setTimeout(r, 400));
+          userConfig = await loadUserFromSheet(userId);
+        }
         if (!userConfig) {
           showError("ID no encontrado", `El usuario "${userId}" no existe en la planilla o no está autorizado.`);
           return;
