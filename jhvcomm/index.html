@@ -132,8 +132,6 @@
       cursor: pointer;
     }
 
-    .mini-btn.active { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
-
     /* Navegación */
     .nav-row { display: flex; gap: 10px; margin-bottom: 12px; }
 
@@ -203,12 +201,6 @@
     .tone-teal { background: #ccfbf1; border-color: #0d9488; color: #134e4a; }
     .tone-neutral { background: #ffffff; border-color: #9ca3af; color: #111827; }
 
-    .edit-overlay { position: absolute; top: 8px; left: 8px; display: flex; gap: 4px; }
-    .edit-chip {
-      border: none; border-radius: 8px; padding: 5px 8px; font-size: 0.85rem;
-      font-weight: 700; cursor: pointer; background: rgba(17, 24, 39, 0.85); color: #fff;
-    }
-
     .speaking-highlight { outline: 5px solid #f59e0b; }
 
     /* Botón inferior fijo */
@@ -236,21 +228,6 @@
     }
 
     .call-btn:active { transform: scale(0.97); }
-
-    /* Modal solo para ?edit=1 */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal { background: #fff; border-radius: 20px; padding: 20px; width: 100%; max-width: 420px; }
-    .modal h2 { margin: 0 0 14px; font-size: 1.3rem; }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-weight: 700; margin-bottom: 4px; }
-    .field input, .field select { width: 100%; padding: 10px 12px; border: 2px solid var(--border); border-radius: 12px; font-size: 1rem; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-    .btn-primary { background: var(--primary); color: #fff; border: none; border-radius: 12px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
-    .btn-secondary { background: #e5e7eb; color: var(--text); border: none; border-radius: 12px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -282,11 +259,7 @@
       </div>
       <div class="sub-row">
         <div class="breadcrumb" id="breadcrumb">Inicio</div>
-        <div style="display: flex; gap: 6px;">
-          <button class="mini-btn" id="speedBtn">Voz: Normal</button>
-          <button class="mini-btn" id="addBtn" style="display: none;">＋</button>
-          <button class="mini-btn" id="editBtn" style="display: none;">✏️</button>
-        </div>
+        <button class="mini-btn" id="speedBtn">Voz: Normal</button>
       </div>
     </header>
 
@@ -299,38 +272,6 @@
 
     <div class="call-bar">
       <button class="call-btn" id="callBtn">🔔 Llamar (Necesito ayuda)</button>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="modalBackdrop">
-    <div class="modal">
-      <h2 id="modalTitle">Botón</h2>
-      <div class="field"><label for="itemLabel">Texto</label><input id="itemLabel" type="text" /></div>
-      <div class="field"><label for="itemSpeech">Voz (opcional)</label><input id="itemSpeech" type="text" /></div>
-      <div class="field"><label for="itemEmoji">Emoji</label><input id="itemEmoji" type="text" maxlength="4" /></div>
-      <div class="field">
-        <label for="itemType">Tipo</label>
-        <select id="itemType">
-          <option value="phrase">Frase directa</option>
-          <option value="folder">Carpeta</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="itemTone">Color</label>
-        <select id="itemTone">
-          <option value="tone-blue">Azul</option>
-          <option value="tone-green">Verde</option>
-          <option value="tone-red">Rojo</option>
-          <option value="tone-amber">Ámbar</option>
-          <option value="tone-purple">Morado</option>
-          <option value="tone-teal">Turquesa</option>
-          <option value="tone-neutral">Blanco</option>
-        </select>
-      </div>
-      <div class="modal-actions">
-        <button class="btn-secondary" id="cancelModalBtn">Cancelar</button>
-        <button class="btn-primary" id="saveModalBtn">Guardar</button>
-      </div>
     </div>
   </div>
 
@@ -419,7 +360,6 @@
     (async () => {
       const params = new URLSearchParams(window.location.search);
       const userId = (params.get("id") || "").trim().toLowerCase();
-      const canEdit = params.get("edit") === "1";
 
       if (!userId) {
         showError("Falta el ID", "Usa el enlace completo que te enviaron.");
@@ -441,27 +381,21 @@
           return;
         }
         document.getElementById("loadingView").style.display = "none";
-        initApp(userId, userConfig, canEdit);
+        initApp(userId, userConfig);
       } catch {
         showError("Error de conexión", "Revisa tu conexión a internet e intenta de nuevo.");
       }
     })();
 
-    function initApp(id, config, canEdit) {
+    function initApp(id, config) {
       document.getElementById("appView").style.display = "flex";
       document.getElementById("userName").textContent = config.nombre;
       document.getElementById("brandTag").textContent = config.subtitulo || "jhvcomm";
       document.title = `${config.nombre} · ${config.subtitulo || "jhvcomm"}`;
 
-      if (canEdit) {
-        document.getElementById("addBtn").style.display = "inline-block";
-        document.getElementById("editBtn").style.display = "inline-block";
-      }
-
-      const STORAGE_KEY = `aac_tablero_v2_${id}`;
       const PREFS_KEY = `aac_prefs_v2_${id}`;
 
-      const DEFAULT_TREE = [
+      const TREE = [
         { id: "si", label: "Sí", speech: "Sí", emoji: "✅", type: "phrase", tone: "tone-green" },
         { id: "no", label: "No", speech: "No", emoji: "❌", type: "phrase", tone: "tone-red" },
         { id: "agua", label: "Agua", speech: "Quiero agua por favor", emoji: "💧", type: "phrase", tone: "tone-blue" },
@@ -495,22 +429,17 @@
         }
       ];
 
-      let tree = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(DEFAULT_TREE); } catch { return structuredClone(DEFAULT_TREE); } })();
       let prefs = (() => { try { return JSON.parse(localStorage.getItem(PREFS_KEY)) || { rate: 0.92 }; } catch { return { rate: 0.92 }; } })();
       let path = [];
       let currentPhrase = "Toca un botón";
       let currentSpeech = "";
-      let editMode = false;
-      let editingIndex = null;
 
       const gridEl = document.getElementById("grid");
       const phraseTextEl = document.getElementById("phraseText");
       const breadcrumbEl = document.getElementById("breadcrumb");
       const navRowEl = document.getElementById("navRow");
       const speedBtn = document.getElementById("speedBtn");
-      const editBtn = document.getElementById("editBtn");
 
-      function saveTree() { localStorage.setItem(STORAGE_KEY, JSON.stringify(tree)); }
       function savePrefs() { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }
 
       function speak(text) {
@@ -544,14 +473,14 @@
       }
 
       function getCurrentList() {
-        let cur = tree;
-        for (const idx of path) cur = cur[idx].children || (cur[idx].children = []);
+        let cur = TREE;
+        for (const idx of path) cur = cur[idx].children || [];
         return cur;
       }
 
       function getBreadcrumb() {
         const labels = ["Inicio"];
-        let cur = tree;
+        let cur = TREE;
         for (const idx of path) { labels.push(cur[idx].label); cur = cur[idx].children || []; }
         return labels.join(" › ");
       }
@@ -561,8 +490,6 @@
         phraseTextEl.textContent = currentPhrase;
         breadcrumbEl.textContent = getBreadcrumb();
         navRowEl.style.display = path.length > 0 ? "flex" : "none";
-        editBtn.classList.toggle("active", editMode);
-        editBtn.textContent = editMode ? "✔️" : "✏️";
 
         const list = getCurrentList();
         gridEl.innerHTML = "";
@@ -576,24 +503,7 @@
             <span class="label">${item.label}</span>
           `;
 
-          if (canEdit && editMode) {
-            const overlay = document.createElement("div");
-            overlay.className = "edit-overlay";
-            const eBtn = document.createElement("button");
-            eBtn.className = "edit-chip"; eBtn.textContent = "✏️";
-            eBtn.onclick = e => { e.stopPropagation(); openModal(index); };
-            const dBtn = document.createElement("button");
-            dBtn.className = "edit-chip"; dBtn.textContent = "🗑️";
-            dBtn.onclick = e => {
-              e.stopPropagation();
-              if (confirm(`¿Eliminar "${item.label}"?`)) { list.splice(index, 1); saveTree(); render(); }
-            };
-            overlay.append(eBtn, dBtn);
-            btn.appendChild(overlay);
-          }
-
           btn.onclick = () => {
-            if (editMode) return;
             btn.classList.add("speaking-highlight");
             setTimeout(() => btn.classList.remove("speaking-highlight"), 400);
 
@@ -628,42 +538,6 @@
         phraseTextEl.textContent = currentPhrase;
         playChime();
         setTimeout(() => speak(currentSpeech), 350);
-      };
-
-      // Modal solo si ?edit=1
-      const modalBackdrop = document.getElementById("modalBackdrop");
-      editBtn.onclick = () => { editMode = !editMode; render(); };
-      function openModal(index = null) {
-        editingIndex = index;
-        const list = getCurrentList();
-        const item = index !== null ? list[index] : null;
-        document.getElementById("modalTitle").textContent = item ? "Editar botón" : "Agregar botón";
-        document.getElementById("itemLabel").value = item?.label || "";
-        document.getElementById("itemSpeech").value = item?.speech || "";
-        document.getElementById("itemEmoji").value = item?.emoji || "💬";
-        document.getElementById("itemType").value = item?.type || "phrase";
-        document.getElementById("itemTone").value = item?.tone || "tone-blue";
-        modalBackdrop.classList.add("open");
-      }
-      document.getElementById("addBtn").onclick = () => openModal(null);
-      document.getElementById("cancelModalBtn").onclick = () => modalBackdrop.classList.remove("open");
-      document.getElementById("saveModalBtn").onclick = () => {
-        const label = document.getElementById("itemLabel").value.trim();
-        if (!label) return;
-        const list = getCurrentList();
-        const newItem = {
-          id: "item_" + Date.now(),
-          label,
-          speech: document.getElementById("itemSpeech").value.trim() || label,
-          emoji: document.getElementById("itemEmoji").value.trim() || "💬",
-          type: document.getElementById("itemType").value,
-          tone: document.getElementById("itemTone").value
-        };
-        if (newItem.type === "folder") newItem.children = editingIndex !== null ? (list[editingIndex].children || []) : [];
-        if (editingIndex !== null) list[editingIndex] = newItem; else list.push(newItem);
-        saveTree();
-        modalBackdrop.classList.remove("open");
-        render();
       };
 
       if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = () => {};
