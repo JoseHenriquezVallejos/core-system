@@ -1,1 +1,818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tablero de Comunicación</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #d1d5db;
+      --primary: #1d4ed8;
+      --danger: #dc2626;
+      --success: #15803d;
+      --warning: #b45309;
+      --scale: 1;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
 
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      padding-bottom: 96px;
+    }
+
+    /* Barra superior de frase y controles */
+    .top-bar {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .phrase-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #eef2ff;
+      border: 2px solid #c7d2fe;
+      border-radius: 14px;
+      padding: 12px 14px;
+      min-height: 62px;
+    }
+
+    .phrase-text {
+      font-size: calc(1.25rem * var(--scale));
+      font-weight: 700;
+      color: #1e1b4b;
+      line-height: 1.3;
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .phrase-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .icon-btn:active { transform: scale(0.96); }
+    .btn-speak { background: var(--primary); color: #fff; }
+    .btn-clear { background: #e5e7eb; color: var(--text); }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .breadcrumb {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .settings-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background: #f3f4f6;
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn.active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    /* Navegación */
+    .nav-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .nav-btn {
+      flex: 1;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: calc(1.05rem * var(--scale));
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Grilla de botones */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      flex: 1;
+    }
+
+    @media (min-width: 640px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .card-btn {
+      position: relative;
+      border: 3px solid transparent;
+      border-radius: 20px;
+      padding: 20px 12px;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .card-btn:active {
+      transform: scale(0.95);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+
+    .card-btn .emoji {
+      font-size: calc(2.4rem * var(--scale));
+      line-height: 1;
+    }
+
+    .card-btn .label {
+      font-size: calc(1.25rem * var(--scale));
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .card-btn .badge {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.85);
+      color: #1f2937;
+    }
+
+    .tone-green { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .tone-red { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+    .tone-blue { background: #dbeafe; border-color: #2563eb; color: #1e3a8a; }
+    .tone-amber { background: #fef3c7; border-color: #d97706; color: #78350f; }
+    .tone-purple { background: #f3e8ff; border-color: #9333ea; color: #581c87; }
+    .tone-teal { background: #ccfbf1; border-color: #0d9488; color: #134e4a; }
+    .tone-neutral { background: #ffffff; border-color: #9ca3af; color: #111827; }
+
+    .edit-overlay {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      display: flex;
+      gap: 4px;
+    }
+
+    .edit-chip {
+      border: none;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: rgba(17, 24, 39, 0.85);
+      color: #fff;
+    }
+
+    /* Botón fijo inferior para llamar al cuidador */
+    .call-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(244, 247, 251, 0.94);
+      backdrop-filter: blur(8px);
+      padding: 10px 12px;
+      border-top: 2px solid var(--border);
+      display: flex;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .call-btn {
+      flex: 1;
+      border: none;
+      border-radius: 16px;
+      padding: 16px;
+      background: var(--danger);
+      color: #fff;
+      font-size: calc(1.3rem * var(--scale));
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .call-btn:active { transform: scale(0.97); }
+
+    /* Modal para agregar / editar */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+
+    .modal h2 {
+      margin: 0 0 14px;
+      font-size: 1.3rem;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: var(--text);
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .speaking-highlight {
+      outline: 4px solid #f59e0b;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-bar">
+    <div class="phrase-box">
+      <div class="phrase-text" id="phraseText">Toca un botón para hablar</div>
+      <div class="phrase-actions">
+        <button class="icon-btn btn-speak" id="speakAllBtn" title="Leer todo">🔊 Hablar</button>
+        <button class="icon-btn btn-clear" id="clearBtn" title="Limpiar frase">🗑️</button>
+      </div>
+    </div>
+    <div class="controls-row">
+      <div class="breadcrumb" id="breadcrumb">Inicio</div>
+      <div class="settings-group">
+        <button class="mini-btn" id="fontDownBtn" title="Letra más pequeña">A-</button>
+        <button class="mini-btn" id="fontUpBtn" title="Letra más grande">A+</button>
+        <button class="mini-btn" id="speedBtn" title="Velocidad de la voz">Voz: Normal</button>
+        <button class="mini-btn" id="addBtn">＋ Agregar</button>
+        <button class="mini-btn" id="editBtn">✏️ Editar</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-row" id="navRow" style="display: none;">
+    <button class="nav-btn" id="backBtn">⬅ Volver</button>
+    <button class="nav-btn" id="homeBtn">🏠 Inicio</button>
+  </nav>
+
+  <main class="grid" id="grid"></main>
+
+  <div class="call-bar">
+    <button class="call-btn" id="callBtn">🔔 Llamar (Necesito ayuda)</button>
+  </div>
+
+  <!-- Modal Agregar / Editar -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h2 id="modalTitle">Agregar botón</h2>
+      <div class="field">
+        <label for="itemLabel">Texto del botón</label>
+        <input id="itemLabel" type="text" placeholder="Ej: Agüita tibia con miel" />
+      </div>
+      <div class="field">
+        <label for="itemSpeech">Frase que dirá en voz alta (opcional)</label>
+        <input id="itemSpeech" type="text" placeholder="Si lo dejas vacío, leerá el texto del botón" />
+      </div>
+      <div class="field">
+        <label for="itemEmoji">Ícono / Emoji</label>
+        <input id="itemEmoji" type="text" placeholder="Ej: 🍵" maxlength="4" />
+      </div>
+      <div class="field">
+        <label for="itemType">Tipo</label>
+        <select id="itemType">
+          <option value="phrase">Frase directa (habla al tocar)</option>
+          <option value="folder">Carpeta / Categoría (abre opciones)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="itemTone">Color</label>
+        <select id="itemTone">
+          <option value="tone-blue">Azul</option>
+          <option value="tone-green">Verde</option>
+          <option value="tone-red">Rojo</option>
+          <option value="tone-amber">Amarillo / Ámbar</option>
+          <option value="tone-purple">Morado</option>
+          <option value="tone-teal">Turquesa</option>
+          <option value="tone-neutral">Blanco</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="cancelModalBtn">Cancelar</button>
+        <button class="btn-primary" id="saveModalBtn">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "aac_tablero_v2";
+    const PREFS_KEY = "aac_prefs_v2";
+
+    const DEFAULT_TREE = [
+      { id: "si", label: "Sí", speech: "Sí", emoji: "✅", type: "phrase", tone: "tone-green" },
+      { id: "no", label: "No", speech: "No", emoji: "❌", type: "phrase", tone: "tone-red" },
+      { id: "agua", label: "Agua", speech: "Quiero agua por favor", emoji: "💧", type: "phrase", tone: "tone-blue" },
+      { id: "gracias", label: "Gracias", speech: "Muchas gracias", emoji: "🙏", type: "phrase", tone: "tone-teal" },
+      {
+        id: "comida",
+        label: "Comida",
+        speech: "Comida",
+        emoji: "🍽️",
+        type: "folder",
+        tone: "tone-amber",
+        children: [
+          {
+            id: "liquidos",
+            label: "Líquidos / Tibio",
+            speech: "Quiero algo líquido o tibio",
+            emoji: "🍵",
+            type: "folder",
+            tone: "tone-amber",
+            children: [
+              { id: "te", label: "Té tibio", speech: "Quiero un té tibio por favor", emoji: "🍵", type: "phrase", tone: "tone-amber" },
+              { id: "sopa", label: "Sopita / Caldo", speech: "Quiero una sopita o caldo tibio", emoji: "🥣", type: "phrase", tone: "tone-amber" },
+              { id: "miel", label: "Agua con miel", speech: "Quiero agüita tibia con miel", emoji: "🍯", type: "phrase", tone: "tone-amber" },
+              { id: "leche", label: "Leche tibia", speech: "Quiero leche tibia por favor", emoji: "🥛", type: "phrase", tone: "tone-neutral" }
+            ]
+          },
+          {
+            id: "frio",
+            label: "Frío / Helado",
+            speech: "Quiero algo frío para aliviar la garganta",
+            emoji: "🧊",
+            type: "folder",
+            tone: "tone-blue",
+            children: [
+              { id: "helado", label: "Helado", speech: "Quiero un poco de helado", emoji: "🍦", type: "phrase", tone: "tone-blue" },
+              { id: "jalea", label: "Jalea fría", speech: "Quiero una jalea fría por favor", emoji: "🍮", type: "phrase", tone: "tone-purple" },
+              { id: "yogurt", label: "Yogurt", speech: "Quiero un yogurt frío", emoji: "🥣", type: "phrase", tone: "tone-blue" },
+              { id: "aguafria", label: "Agua fría", speech: "Quiero agua fría por favor", emoji: "🧊", type: "phrase", tone: "tone-blue" }
+            ]
+          },
+          {
+            id: "desayuno",
+            label: "Desayuno / Once",
+            speech: "Desayuno u once",
+            emoji: "☕",
+            type: "folder",
+            tone: "tone-amber",
+            children: [
+              { id: "cafe", label: "Café", speech: "Quiero un café por favor", emoji: "☕", type: "phrase", tone: "tone-amber" },
+              { id: "tostada", label: "Tostada blanda", speech: "Quiero una tostada blanda", emoji: "🍞", type: "phrase", tone: "tone-amber" },
+              { id: "pure", label: "Puré / Papilla", speech: "Quiero algo blando como puré", emoji: "🥔", type: "phrase", tone: "tone-neutral" },
+              { id: "fruta", label: "Fruta molida", speech: "Quiero fruta molida o compota", emoji: "🍎", type: "phrase", tone: "tone-green" }
+            ]
+          },
+          { id: "no_hambre", label: "No tengo hambre", speech: "No tengo hambre ahora", emoji: "🙅", type: "phrase", tone: "tone-red" }
+        ]
+      },
+      {
+        id: "garganta",
+        label: "Garganta / Dolor",
+        speech: "Tengo molestia en la garganta",
+        emoji: "😣",
+        type: "folder",
+        tone: "tone-red",
+        children: [
+          { id: "tragar", label: "Duele al tragar", speech: "Me duele mucho al tragar", emoji: "😖", type: "phrase", tone: "tone-red" },
+          { id: "remedio", label: "Necesito remedio", speech: "Necesito mi remedio para el dolor", emoji: "💊", type: "phrase", tone: "tone-purple" },
+          { id: "fiebre", label: "Tengo fiebre / frío", speech: "Creo que tengo fiebre o escalofríos", emoji: "🌡️", type: "phrase", tone: "tone-red" },
+          { id: "mejor", label: "Me siento mejor", speech: "Ya me siento un poco mejor", emoji: "🙂", type: "phrase", tone: "tone-green" }
+        ]
+      },
+      {
+        id: "ayuda",
+        label: "Comodidad / Ayuda",
+        speech: "Necesito ayuda",
+        emoji: "🆘",
+        type: "folder",
+        tone: "tone-purple",
+        children: [
+          { id: "bano", label: "Baño", speech: "Necesito ir al baño por favor", emoji: "🚻", type: "phrase", tone: "tone-blue" },
+          { id: "almohada", label: "Acomodar almohada", speech: "Me puedes acomodar la almohada", emoji: "🛏️", type: "phrase", tone: "tone-teal" },
+          { id: "tengo_frio", label: "Tengo frío", speech: "Tengo frío, quiero una frazada", emoji: "🥶", type: "phrase", tone: "tone-blue" },
+          { id: "tengo_calor", label: "Tengo calor", speech: "Tengo calor, por favor destápame o abre la ventana", emoji: "🥵", type: "phrase", tone: "tone-amber" },
+          { id: "tv", label: "Cambiar / apagar TV", speech: "Por favor apaga o cambia la televisión", emoji: "📺", type: "phrase", tone: "tone-neutral" },
+          { id: "descansar", label: "Quiero descansar", speech: "Quiero descansar un momento", emoji: "😴", type: "phrase", tone: "tone-purple" }
+        ]
+      }
+    ];
+
+    let tree = loadTree();
+    let prefs = loadPrefs();
+    let path = []; // array de índices para navegar
+    let phraseParts = [];
+    let editMode = false;
+    let editingIndex = null;
+
+    const gridEl = document.getElementById("grid");
+    const phraseTextEl = document.getElementById("phraseText");
+    const breadcrumbEl = document.getElementById("breadcrumb");
+    const navRowEl = document.getElementById("navRow");
+    const speedBtn = document.getElementById("speedBtn");
+    const editBtn = document.getElementById("editBtn");
+
+    function loadTree() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_TREE));
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_TREE));
+      }
+    }
+
+    function saveTree() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tree));
+    }
+
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem(PREFS_KEY);
+        return raw ? JSON.parse(raw) : { scale: 1, rate: 0.95 };
+      } catch {
+        return { scale: 1, rate: 0.95 };
+      }
+    }
+
+    function savePrefs() {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    }
+
+    function applyPrefs() {
+      document.documentElement.style.setProperty("--scale", prefs.scale);
+      speedBtn.textContent = prefs.rate <= 0.78 ? "Voz: Lenta" : "Voz: Normal";
+    }
+
+    function getCurrentList() {
+      let current = tree;
+      for (const idx of path) {
+        current = current[idx].children || (current[idx].children = []);
+      }
+      return current;
+    }
+
+    function getBreadcrumb() {
+      let labels = ["Inicio"];
+      let current = tree;
+      for (const idx of path) {
+        const item = current[idx];
+        labels.push(item.label);
+        current = item.children || [];
+      }
+      return labels.join(" › ");
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "es-CL";
+      utter.rate = prefs.rate;
+      utter.pitch = 1;
+      const voices = window.speechSynthesis.getVoices();
+      const esVoice = voices.find(v => v.lang.startsWith("es-")) || voices.find(v => v.lang.startsWith("es"));
+      if (esVoice) utter.voice = esVoice;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        [523.25, 659.25].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + i * 0.18);
+          gain.gain.setValueAtTime(0.001, now + i * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.35, now + i * 0.18 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.18);
+          osc.stop(now + i * 0.18 + 0.48);
+        });
+      } catch (e) {}
+    }
+
+    function renderPhrase() {
+      phraseTextEl.textContent = phraseParts.length
+        ? phraseParts.join(" → ")
+        : "Toca un botón para hablar";
+    }
+
+    function render() {
+      applyPrefs();
+      renderPhrase();
+      breadcrumbEl.textContent = getBreadcrumb();
+      navRowEl.style.display = path.length > 0 ? "flex" : "none";
+      editBtn.classList.toggle("active", editMode);
+      editBtn.textContent = editMode ? "✔️ Listo" : "✏️ Editar";
+
+      const list = getCurrentList();
+      gridEl.innerHTML = "";
+
+      list.forEach((item, index) => {
+        const btn = document.createElement("button");
+        btn.className = `card-btn ${item.tone || "tone-neutral"}`;
+        btn.innerHTML = `
+          ${item.type === "folder" ? '<span class="badge">Abrir ›</span>' : ""}
+          <span class="emoji">${item.emoji || "💬"}</span>
+          <span class="label">${item.label}</span>
+        `;
+
+        if (editMode) {
+          const overlay = document.createElement("div");
+          overlay.className = "edit-overlay";
+
+          const editChip = document.createElement("button");
+          editChip.className = "edit-chip";
+          editChip.textContent = "✏️";
+          editChip.onclick = (e) => {
+            e.stopPropagation();
+            openModal(index);
+          };
+
+          const delChip = document.createElement("button");
+          delChip.className = "edit-chip";
+          delChip.textContent = "🗑️";
+          delChip.onclick = (e) => {
+            e.stopPropagation();
+            if (confirm(`¿Eliminar "${item.label}"?`)) {
+              list.splice(index, 1);
+              saveTree();
+              render();
+            }
+          };
+
+          overlay.appendChild(editChip);
+          overlay.appendChild(delChip);
+          btn.appendChild(overlay);
+        }
+
+        btn.onclick = () => {
+          if (editMode) return;
+          btn.classList.add("speaking-highlight");
+          setTimeout(() => btn.classList.remove("speaking-highlight"), 450);
+
+          if (item.type === "folder") {
+            path.push(index);
+            render();
+          } else {
+            const textToSpeak = item.speech || item.label;
+            phraseParts.push(item.label);
+            if (phraseParts.length > 6) phraseParts.shift();
+            renderPhrase();
+            speak(textToSpeak);
+          }
+        };
+
+        gridEl.appendChild(btn);
+      });
+    }
+
+    // Navegación
+    document.getElementById("backBtn").onclick = () => {
+      path.pop();
+      render();
+    };
+    document.getElementById("homeBtn").onclick = () => {
+      path = [];
+      render();
+    };
+
+    // Controles de frase
+    document.getElementById("speakAllBtn").onclick = () => {
+      if (phraseParts.length) {
+        speak(phraseParts.join(". "));
+      }
+    };
+    document.getElementById("clearBtn").onclick = () => {
+      phraseParts = [];
+      renderPhrase();
+    };
+
+    // Ajustes de accesibilidad
+    document.getElementById("fontUpBtn").onclick = () => {
+      prefs.scale = Math.min(1.4, +(prefs.scale + 0.1).toFixed(2));
+      savePrefs();
+      applyPrefs();
+    };
+    document.getElementById("fontDownBtn").onclick = () => {
+      prefs.scale = Math.max(0.8, +(prefs.scale - 0.1).toFixed(2));
+      savePrefs();
+      applyPrefs();
+    };
+    speedBtn.onclick = () => {
+      prefs.rate = prefs.rate <= 0.78 ? 0.95 : 0.72;
+      savePrefs();
+      applyPrefs();
+      speak(prefs.rate <= 0.78 ? "Voz lenta activada" : "Voz normal activada");
+    };
+
+    // Botón de alerta fija
+    document.getElementById("callBtn").onclick = () => {
+      playChime();
+      setTimeout(() => speak("Por favor, venga un momento. Necesito ayuda."), 350);
+    };
+
+    // Modo edición y modal
+    editBtn.onclick = () => {
+      editMode = !editMode;
+      render();
+    };
+
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const itemLabel = document.getElementById("itemLabel");
+    const itemSpeech = document.getElementById("itemSpeech");
+    const itemEmoji = document.getElementById("itemEmoji");
+    const itemType = document.getElementById("itemType");
+    const itemTone = document.getElementById("itemTone");
+    const modalTitle = document.getElementById("modalTitle");
+
+    function openModal(index = null) {
+      editingIndex = index;
+      const list = getCurrentList();
+      if (index !== null) {
+        const item = list[index];
+        modalTitle.textContent = "Editar botón";
+        itemLabel.value = item.label || "";
+        itemSpeech.value = item.speech || "";
+        itemEmoji.value = item.emoji || "";
+        itemType.value = item.type || "phrase";
+        itemTone.value = item.tone || "tone-neutral";
+      } else {
+        modalTitle.textContent = "Agregar botón";
+        itemLabel.value = "";
+        itemSpeech.value = "";
+        itemEmoji.value = "💬";
+        itemType.value = "phrase";
+        itemTone.value = "tone-blue";
+      }
+      modalBackdrop.classList.add("open");
+    }
+
+    document.getElementById("addBtn").onclick = () => openModal(null);
+    document.getElementById("cancelModalBtn").onclick = () => modalBackdrop.classList.remove("open");
+
+    document.getElementById("saveModalBtn").onclick = () => {
+      const label = itemLabel.value.trim();
+      if (!label) {
+        alert("Escribe un texto para el botón.");
+        return;
+      }
+      const list = getCurrentList();
+      const newItem = {
+        id: "item_" + Date.now(),
+        label,
+        speech: itemSpeech.value.trim() || label,
+        emoji: itemEmoji.value.trim() || "💬",
+        type: itemType.value,
+        tone: itemTone.value
+      };
+      if (newItem.type === "folder") {
+        newItem.children = editingIndex !== null && list[editingIndex].children ? list[editingIndex].children : [];
+      }
+      if (editingIndex !== null) {
+        list[editingIndex] = newItem;
+      } else {
+        list.push(newItem);
+      }
+      saveTree();
+      modalBackdrop.classList.remove("open");
+      render();
+    };
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => {};
+    }
+
+    render();
+  </script>
+</body>
+</html>
