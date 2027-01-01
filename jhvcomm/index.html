@@ -4,8 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icono.jpg" />
+  <link id="dynamic-manifest" rel="manifest" href="./manifest.json" />
+  <link id="dynamic-favicon" rel="icon" href="./icono.jpg" type="image/jpeg" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="./icono.jpg" />
   <title>jhvcomm</title>
   <style>
     :root {
@@ -281,6 +282,10 @@
   <script>
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR3d5Bz8xOcWOsjchRsLv_JqKMli0VenogHsKIegyXeTFDiI6rCpDpha1ApLqC4zOnw94MnBoF6rCNB/pub?gid=0&single=true&output=csv";
 
+    function cleanCell(value) {
+      return (value || "").replace(/^["']+|["']+$/g, "").trim();
+    }
+
     function showError(title, message) {
       document.getElementById("loadingView").style.display = "none";
       document.getElementById("appView").style.display = "none";
@@ -312,7 +317,7 @@
 
     function parseDateFlexible(dateStr) {
       if (!dateStr) return null;
-      const clean = dateStr.trim();
+      const clean = cleanCell(dateStr);
       let m = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
       if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 23, 59, 59);
       m = clean.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
@@ -346,23 +351,72 @@
 
       for (let i = 1; i < lines.length; i++) {
         const cols = parseCsvLine(lines[i]);
-        const id = (cols[0] || "").trim().toLowerCase();
+        const id = cleanCell(cols[0]).toLowerCase();
         if (id === targetId) {
           return {
             id,
-            nombre: cols[1] || targetId,
-            subtitulo: cols[2] || "jhvcomm",
-            whatsapp: cols[3] || "",
-            vence: cols[4] || ""
+            nombre: cleanCell(cols[1]) || targetId,
+            subtitulo: cleanCell(cols[2]) || "jhvcomm",
+            whatsapp: cleanCell(cols[3]),
+            vence: cleanCell(cols[4]),
+            icono: cleanCell(cols[5])
           };
         }
       }
       return null;
     }
 
+    function applyDynamicIdentity(config) {
+      const nombre = config.nombre || "jhvcomm";
+      const subtitulo = config.subtitulo || "jhvcomm";
+      const iconUrl = config.icono || "./icono.jpg";
+      const isWebp = /\.webp(\?|$)/i.test(iconUrl);
+      const isPng = /\.png(\?|$)/i.test(iconUrl);
+      const iconType = isWebp ? "image/webp" : (isPng ? "image/png" : "image/jpeg");
+
+      document.getElementById("userName").textContent = nombre;
+      document.getElementById("brandTag").textContent = subtitulo;
+      document.title = `${nombre} · ${subtitulo}`;
+
+      const favicon = document.getElementById("dynamic-favicon");
+      if (favicon) {
+        favicon.href = iconUrl;
+        favicon.type = iconType;
+      }
+
+      const appleIcon = document.getElementById("dynamic-apple-icon");
+      if (appleIcon) {
+        appleIcon.href = iconUrl;
+      }
+
+      const manifestEl = document.getElementById("dynamic-manifest");
+      if (manifestEl) {
+        if (manifestEl.dataset.blobUrl) {
+          URL.revokeObjectURL(manifestEl.dataset.blobUrl);
+        }
+        const manifestData = {
+          name: nombre,
+          short_name: nombre,
+          start_url: window.location.href,
+          scope: "./",
+          display: "standalone",
+          background_color: "#0f172a",
+          theme_color: "#0f172a",
+          icons: [
+            { src: iconUrl, sizes: "192x192", type: iconType, purpose: "any" },
+            { src: iconUrl, sizes: "512x512", type: iconType, purpose: "any" }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestData)], { type: "application/manifest+json" });
+        const blobUrl = URL.createObjectURL(blob);
+        manifestEl.dataset.blobUrl = blobUrl;
+        manifestEl.href = blobUrl;
+      }
+    }
+
     (async () => {
       const params = new URLSearchParams(window.location.search);
-      const userId = (params.get("id") || "").trim().toLowerCase();
+      const userId = cleanCell(params.get("id")).toLowerCase();
 
       if (!userId) {
         showError("Falta el ID", "Usa el enlace completo que te enviaron.");
@@ -392,9 +446,7 @@
 
     function initApp(id, config) {
       document.getElementById("appView").style.display = "flex";
-      document.getElementById("userName").textContent = config.nombre;
-      document.getElementById("brandTag").textContent = config.subtitulo || "jhvcomm";
-      document.title = `${config.nombre} · ${config.subtitulo || "jhvcomm"}`;
+      applyDynamicIdentity(config);
 
       const PREFS_KEY = `aac_prefs_v2_${id}`;
 
